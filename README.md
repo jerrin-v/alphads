@@ -7,7 +7,7 @@ Website: **https://jerrin-v.github.io/alphads/** — the password-protected GitH
 <!-- VERSION:START -->
 | Site version | Build SHA | Built (UAE time) | DS version | GitLab commit | Published here (UAE time) |
 |---|---|---|---|---|---|
-| **—** | — | 20 Nov 2026, 17:41 | 1.59.04 | `8e0db8d` | Fri 20 Nov 2026, 17:42:23 |
+| **2.0.0** | `1fe69dfe` | 10 Dec 2026, 10:29 | 1.59.04 | `bb9a6ff` | Fri 20 Nov 2026, 17:42:23 |
 <!-- VERSION:END -->
 
 The site version and Build SHA (a fingerprint of the built site) in the sealed backup, when it was built, the Alpha DS release it shows, the GitLab commit it came from, and when this GitHub copy was last published. The site version also shows on the sign-in page footer.
@@ -17,9 +17,9 @@ The site version and Build SHA (a fingerprint of the built site) in the sealed b
 <!-- PUSH-LOG:START -->
 | # | Pushed (UAE time, UTC+4) | Site version | Build SHA | Commit | What changed | Site |
 |---|---|---|---|---|---|---|
-| 1 | Thu 10 Dec 2026, 11:01:19 | — | — | [`0c96e12`](https://github.com/jerrin-v/alphads/commit/0c96e1200cfb964c1e05baf5a5c14201a1b70bae) | Show the site version and Build SHA in the README | No site change |
-| 2 | Thu 10 Dec 2026, 10:24:23 | — | — | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
-| 3 | Fri 20 Nov 2026, 17:41:29 | — | — | [`7ab9d22`](https://github.com/jerrin-v/alphads/commit/7ab9d22c8cb18f97340bf882f97410ce01f8e5c2) | Site backup v1.59.04 from GitLab 8e0db8d | ✅ Published |
+| 1 | Thu 10 Dec 2026, 11:02:12 | 2.0.0 | `1fe69dfe` | [`946fac2`](https://github.com/jerrin-v/alphads/commit/946fac26e99229c1fab7425f4e0c297237521a84) | Site v2.0.0 (build 1fe69dfe) backup from GitLab bb9a6ff · DS v1.59.04 | ⏳ Publishing |
+| 2 | Thu 10 Dec 2026, 11:01:19 | — | — | [`0c96e12`](https://github.com/jerrin-v/alphads/commit/0c96e1200cfb964c1e05baf5a5c14201a1b70bae) | Show the site version and Build SHA in the README | No site change |
+| 3 | Thu 10 Dec 2026, 10:24:23 | — | — | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
 <!-- PUSH-LOG:END -->
 
 Both tables update automatically after every push and every site publish (workflow **Update push log**).
