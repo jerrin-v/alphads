@@ -1,12 +1,40 @@
 #!/bin/bash
-# Rewrites the "Last 3 pushes" table in README.md (between the PUSH-LOG markers)
-# from GitHub's push history for main. Pushes made by this log itself are skipped.
+# Rewrites two blocks in README.md:
+#   VERSION markers  - the "Current version" table: site version, GitLab commit, when the backup was
+#                      packed and when this copy was last published (from backup/BUILD.txt and the
+#                      last successful "Publish site" run).
+#   PUSH-LOG markers - the "Last 3 pushes" table from GitHub's push history for main, with the site
+#                      version each push held (the vX.Y.Z in backup/BUILD.txt at that commit).
+# Pushes made by this log itself are skipped.
 # Needs GH_TOKEN (the workflow passes github.token). Times are shown in UAE time.
 set -euo pipefail
 R="${GITHUB_REPOSITORY:-jerrin-v/alphads}"
 TAB=$(mktemp)
+VTAB=$(mktemp)
 HIST=$(mktemp)
-printf '| # | Pushed (UAE time, UTC+4) | Commit | What changed | Site |\n|---|---|---|---|---|\n' > "$TAB"
+uae() { TZ=Asia/Dubai date -d "$1" '+%a %d %b %Y, %H:%M:%S'; }
+ver_at() {
+  gh api "repos/$R/contents/backup/BUILD.txt?ref=$1" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+    | grep -o -m1 ' v[0-9][0-9.]*' | tr -d ' ' || true
+}
+
+# Current version
+B1=$(sed -n 1p backup/BUILD.txt)
+B2=$(sed -n 2p backup/BUILD.txt)
+cver=$(printf '%s' "$B1" | grep -o ' v[0-9][0-9.]*' | head -1 | tr -d ' ' || true)
+gsha=$(printf '%s' "$B1" | sed -n 's/.*@ \([0-9a-f]\{7,\}\).*/\1/p')
+packed=$(printf '%s' "$B2" | sed -n 's/^Packed \(.*\) UAE time.*/\1/p')
+nfiles=$(printf '%s' "$B2" | grep -o '[0-9]* files' || true)
+pub=$(gh api "repos/$R/actions/runs?branch=main&status=success&per_page=50" \
+  --jq '[.workflow_runs[] | select(.name=="Publish site")] | sort_by(.updated_at) | last | if . == null then "" else .updated_at end')
+if [ -n "$pub" ]; then pubt=$(uae "$pub"); else pubt="—"; fi
+{
+  printf '| Site version | GitLab commit | Backup packed (UAE time) | Published (UAE time) | Files |\n|---|---|---|---|---|\n'
+  printf '| **%s** | `%s` | %s | %s | %s |\n' "${cver:-—}" "${gsha:-—}" "${packed:-—}" "$pubt" "${nfiles:-—}"
+} > "$VTAB"
+
+# Last 3 pushes
+printf '| # | Pushed (UAE time, UTC+4) | Version | Commit | What changed | Site |\n|---|---|---|---|---|---|\n' > "$TAB"
 # The commits in main today (sha, author time, subject). GitHub's push log keeps pushes whose commits
 # were rewritten later (the history was cut on 15 Nov 2026): such a push links to the commit of today's
 # history with the same author time and subject, and a push with no such commit is left out.
@@ -21,7 +49,8 @@ while IFS=$'\t' read -r ts sha; do
   cur=$(S="$sha" D="$adate" M="$msg" awk -F'\t' '$1 == ENVIRON["S"] || ($2 == ENVIRON["D"] && $3 == ENVIRON["M"] && ENVIRON["M"] != "") { print $1; exit }' "$HIST")
   [ -n "$cur" ] || continue
   n=$((n+1))
-  when=$(TZ=Asia/Dubai date -d "$ts" '+%a %d %b %Y, %H:%M:%S')
+  when=$(uae "$ts")
+  v=$(ver_at "$cur"); v=${v:-—}
   run=$(gh api "repos/$R/actions/runs?head_sha=$sha&per_page=30" \
     --jq '[.workflow_runs[] | select(.name=="Publish site")] | sort_by(.created_at) | last | if . == null then "" else .status + ":" + (.conclusion // "") end')
   case "$run" in
@@ -31,16 +60,20 @@ while IFS=$'\t' read -r ts sha; do
     *)                   site="⏳ Publishing" ;;
   esac
   msg=${msg//|/\\|}
-  printf '| %s | %s | [`%s`](https://github.com/%s/commit/%s) | %s | %s |\n' "$n" "$when" "${cur:0:7}" "$R" "$cur" "$msg" "$site" >> "$TAB"
+  printf '| %s | %s | %s | [`%s`](https://github.com/%s/commit/%s) | %s | %s |\n' "$n" "$when" "$v" "${cur:0:7}" "$R" "$cur" "$msg" "$site" >> "$TAB"
   [ "$n" -ge 3 ] && break
 done < <(gh api "repos/$R/activity?ref=refs/heads/main&activity_type=push&per_page=30" \
   --jq '.[] | select(.actor.login != "github-actions[bot]") | [.timestamp, .after] | @tsv')
-python3 - README.md "$TAB" <<'PY'
+
+python3 - README.md "$TAB" "$VTAB" <<'PY'
 import sys, re
-p, t = sys.argv[1], open(sys.argv[2]).read()
+p = sys.argv[1]
 s = open(p).read()
-s2, k = re.subn(r'(<!-- PUSH-LOG:START -->)\n.*?(<!-- PUSH-LOG:END -->)', lambda m: m.group(1) + '\n' + t.rstrip('\n') + '\n' + m.group(2), s, flags=re.S)
-assert k == 1, "PUSH-LOG markers not found"
-open(p, 'w').write(s2)
+for name, f in (('PUSH-LOG', sys.argv[2]), ('VERSION', sys.argv[3])):
+    t = open(f).read()
+    s, k = re.subn(r'(<!-- %s:START -->)\n.*?(<!-- %s:END -->)' % (name, name),
+                   lambda m: m.group(1) + '\n' + t.rstrip('\n') + '\n' + m.group(2), s, flags=re.S)
+    assert k == 1, name + " markers not found"
+open(p, 'w').write(s)
 PY
-rm -f "$TAB" "$HIST"
+rm -f "$TAB" "$VTAB" "$HIST"
