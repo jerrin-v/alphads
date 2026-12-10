@@ -1,2 +1,3 @@
-Alpha Design System website v1.59.04 · GitLab design-system/design-system @ 8e0db8d (website)
-Packed 20 Nov 2026, 17:41 UAE time · 322 files
+Alpha Design System website · site v2.0.0 · build 1fe69dfe · DS v1.59.04 · GitLab design-system/design-system @ bb9a6ff (website)
+Packed 10 Dec 2026, 11:02 UAE time · 322 files
+Built 10 Dec 2026, 10:29 UAE time
