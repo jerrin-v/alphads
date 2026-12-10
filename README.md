@@ -17,9 +17,9 @@ The site version and Build SHA (a fingerprint of the built site) in the sealed b
 <!-- PUSH-LOG:START -->
 | # | Pushed (UAE time, UTC+4) | Site version | Build SHA | Commit | What changed | Site |
 |---|---|---|---|---|---|---|
-| 1 | Thu 10 Dec 2026, 10:24:23 | — | — | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
-| 2 | Fri 20 Nov 2026, 17:41:29 | — | — | [`7ab9d22`](https://github.com/jerrin-v/alphads/commit/7ab9d22c8cb18f97340bf882f97410ce01f8e5c2) | Site backup v1.59.04 from GitLab 8e0db8d | ✅ Published |
-| 3 | Fri 20 Nov 2026, 16:40:09 | — | — | [`12f006a`](https://github.com/jerrin-v/alphads/commit/12f006a1884ad665f06b9bb5218095d7eb02804b) | Site backup v1.59.04 from GitLab f6a2f99 | ✅ Published |
+| 1 | Thu 10 Dec 2026, 11:01:19 | — | — | [`0c96e12`](https://github.com/jerrin-v/alphads/commit/0c96e1200cfb964c1e05baf5a5c14201a1b70bae) | Show the site version and Build SHA in the README | No site change |
+| 2 | Thu 10 Dec 2026, 10:24:23 | — | — | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
+| 3 | Fri 20 Nov 2026, 17:41:29 | — | — | [`7ab9d22`](https://github.com/jerrin-v/alphads/commit/7ab9d22c8cb18f97340bf882f97410ce01f8e5c2) | Site backup v1.59.04 from GitLab 8e0db8d | ✅ Published |
 <!-- PUSH-LOG:END -->
 
 Both tables update automatically after every push and every site publish (workflow **Update push log**).
