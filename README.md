@@ -5,21 +5,21 @@ Website: **https://jerrin-v.github.io/alphads/** — the password-protected GitH
 ## Current version
 
 <!-- VERSION:START -->
-| Site version | GitLab commit | Backup packed (UAE time) | Published (UAE time) | Files |
-|---|---|---|---|---|
-| **v1.59.04** | `8e0db8d` | 20 Nov 2026, 17:41 | Fri 20 Nov 2026, 17:42:23 | 322 files |
+| Site version | Build SHA | Built (UAE time) | DS version | GitLab commit | Published here (UAE time) |
+|---|---|---|---|---|---|
+| **—** | — | 20 Nov 2026, 17:41 | 1.59.04 | `8e0db8d` | Fri 20 Nov 2026, 17:42:23 |
 <!-- VERSION:END -->
 
-The Alpha DS release in the sealed backup, the GitLab commit it was packed from, and when this GitHub copy was last published.
+The site version and Build SHA (a fingerprint of the built site) in the sealed backup, when it was built, the Alpha DS release it shows, the GitLab commit it came from, and when this GitHub copy was last published. The site version also shows on the sign-in page footer.
 
 ## Last 3 pushes
 
 <!-- PUSH-LOG:START -->
-| # | Pushed (UAE time, UTC+4) | Version | Commit | What changed | Site |
-|---|---|---|---|---|---|
-| 1 | Thu 10 Dec 2026, 10:24:23 | v1.59.04 | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
-| 2 | Fri 20 Nov 2026, 17:41:29 | v1.59.04 | [`7ab9d22`](https://github.com/jerrin-v/alphads/commit/7ab9d22c8cb18f97340bf882f97410ce01f8e5c2) | Site backup v1.59.04 from GitLab 8e0db8d | ✅ Published |
-| 3 | Fri 20 Nov 2026, 16:40:09 | v1.59.04 | [`12f006a`](https://github.com/jerrin-v/alphads/commit/12f006a1884ad665f06b9bb5218095d7eb02804b) | Site backup v1.59.04 from GitLab f6a2f99 | ✅ Published |
+| # | Pushed (UAE time, UTC+4) | Site version | Build SHA | Commit | What changed | Site |
+|---|---|---|---|---|---|---|
+| 1 | Thu 10 Dec 2026, 10:24:23 | — | — | [`5a12e64`](https://github.com/jerrin-v/alphads/commit/5a12e64b69d0b04f965302226548fa52f7d53eb1) | Show the site version and times in the README | No site change |
+| 2 | Fri 20 Nov 2026, 17:41:29 | — | — | [`7ab9d22`](https://github.com/jerrin-v/alphads/commit/7ab9d22c8cb18f97340bf882f97410ce01f8e5c2) | Site backup v1.59.04 from GitLab 8e0db8d | ✅ Published |
+| 3 | Fri 20 Nov 2026, 16:40:09 | — | — | [`12f006a`](https://github.com/jerrin-v/alphads/commit/12f006a1884ad665f06b9bb5218095d7eb02804b) | Site backup v1.59.04 from GitLab f6a2f99 | ✅ Published |
 <!-- PUSH-LOG:END -->
 
 Both tables update automatically after every push and every site publish (workflow **Update push log**).

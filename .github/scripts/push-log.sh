@@ -1,11 +1,11 @@
 #!/bin/bash
 # Rewrites two blocks in README.md:
-#   VERSION markers  - the "Current version" table: site version, GitLab commit, when the backup was
-#                      packed and when this copy was last published (from backup/BUILD.txt and the
-#                      last successful "Publish site" run).
+#   VERSION markers  - the "Current version" table: site version, Build SHA and build time, the DS
+#                      version, the GitLab commit, and when this copy was last published
+#                      (from backup/BUILD.txt and the last successful "Publish site" run).
 #   PUSH-LOG markers - the "Last 3 pushes" table from GitHub's push history for main, with the site
-#                      version each push held (the vX.Y.Z in backup/BUILD.txt at that commit).
-# Pushes made by this log itself are skipped.
+#                      version and Build SHA each push held (from backup/BUILD.txt at that commit).
+# Pushes made by this log itself are skipped. Backups from before site versions show "—".
 # Needs GH_TOKEN (the workflow passes github.token). Times are shown in UAE time.
 set -euo pipefail
 R="${GITHUB_REPOSITORY:-jerrin-v/alphads}"
@@ -13,28 +13,36 @@ TAB=$(mktemp)
 VTAB=$(mktemp)
 HIST=$(mktemp)
 uae() { TZ=Asia/Dubai date -d "$1" '+%a %d %b %Y, %H:%M:%S'; }
-ver_at() {
-  gh api "repos/$R/contents/backup/BUILD.txt?ref=$1" -H "Accept: application/vnd.github.raw" 2>/dev/null \
-    | grep -o -m1 ' v[0-9][0-9.]*' | tr -d ' ' || true
+# Fields of a BUILD.txt (on stdin): prints "site<TAB>build<TAB>ds"
+fields() {
+  python3 -c '
+import re, sys
+s = sys.stdin.read()
+site = re.search(r"\bsite v([0-9][0-9.]*)", s)
+build = re.search(r"\bbuild ([0-9a-f]{6,})", s)
+ds = re.search(r"\bDS v([0-9][0-9.]*)", s) or re.search(r"website v([0-9][0-9.]*)", s)
+print("\t".join(m.group(1) if m else "-" for m in (site, build, ds)))'
+}
+build_at() {
+  gh api "repos/$R/contents/backup/BUILD.txt?ref=$1" -H "Accept: application/vnd.github.raw" 2>/dev/null | fields || true
 }
 
 # Current version
-B1=$(sed -n 1p backup/BUILD.txt)
-B2=$(sed -n 2p backup/BUILD.txt)
-cver=$(printf '%s' "$B1" | grep -o ' v[0-9][0-9.]*' | head -1 | tr -d ' ' || true)
-gsha=$(printf '%s' "$B1" | sed -n 's/.*@ \([0-9a-f]\{7,\}\).*/\1/p')
-packed=$(printf '%s' "$B2" | sed -n 's/^Packed \(.*\) UAE time.*/\1/p')
-nfiles=$(printf '%s' "$B2" | grep -o '[0-9]* files' || true)
+IFS=$'\t' read -r csite cbuild cds < <(fields < backup/BUILD.txt) || true
+[ "$csite" = "-" ] && csite=""; [ "$cbuild" = "-" ] && cbuild=""; [ "$cds" = "-" ] && cds=""
+gsha=$(sed -n '1s/.*@ \([0-9a-f]\{7,\}\).*/\1/p' backup/BUILD.txt)
+built=$(sed -n 's/^Built \(.*\) UAE time.*/\1/p' backup/BUILD.txt)
+[ -n "$built" ] || built=$(sed -n 's/^Packed \(.*\) UAE time.*/\1/p' backup/BUILD.txt)
 pub=$(gh api "repos/$R/actions/runs?branch=main&status=success&per_page=50" \
   --jq '[.workflow_runs[] | select(.name=="Publish site")] | sort_by(.updated_at) | last | if . == null then "" else .updated_at end')
 if [ -n "$pub" ]; then pubt=$(uae "$pub"); else pubt="—"; fi
 {
-  printf '| Site version | GitLab commit | Backup packed (UAE time) | Published (UAE time) | Files |\n|---|---|---|---|---|\n'
-  printf '| **%s** | `%s` | %s | %s | %s |\n' "${cver:-—}" "${gsha:-—}" "${packed:-—}" "$pubt" "${nfiles:-—}"
+  printf '| Site version | Build SHA | Built (UAE time) | DS version | GitLab commit | Published here (UAE time) |\n|---|---|---|---|---|---|\n'
+  printf '| **%s** | %s | %s | %s | `%s` | %s |\n' "${csite:-—}" "$( [ -n "$cbuild" ] && printf "\`%s\`" "$cbuild" || printf "—" )" "${built:-—}" "${cds:-—}" "${gsha:-—}" "$pubt"
 } > "$VTAB"
 
 # Last 3 pushes
-printf '| # | Pushed (UAE time, UTC+4) | Version | Commit | What changed | Site |\n|---|---|---|---|---|---|\n' > "$TAB"
+printf '| # | Pushed (UAE time, UTC+4) | Site version | Build SHA | Commit | What changed | Site |\n|---|---|---|---|---|---|---|\n' > "$TAB"
 # The commits in main today (sha, author time, subject). GitHub's push log keeps pushes whose commits
 # were rewritten later (the history was cut on 15 Nov 2026): such a push links to the commit of today's
 # history with the same author time and subject, and a push with no such commit is left out.
@@ -50,17 +58,21 @@ while IFS=$'\t' read -r ts sha; do
   [ -n "$cur" ] || continue
   n=$((n+1))
   when=$(uae "$ts")
-  v=$(ver_at "$cur"); v=${v:-—}
+  site=""; build=""; ds=""
+  IFS=$'\t' read -r site build ds < <(build_at "$cur") || true
+  [ "$site" = "-" ] && site=""; [ "$build" = "-" ] && build=""
+  if [ -n "$build" ]; then build="\`$build\`"; else build="—"; fi
   run=$(gh api "repos/$R/actions/runs?head_sha=$sha&per_page=30" \
     --jq '[.workflow_runs[] | select(.name=="Publish site")] | sort_by(.created_at) | last | if . == null then "" else .status + ":" + (.conclusion // "") end')
   case "$run" in
-    "")                  site="No site change" ;;
-    completed:success)   site="✅ Published" ;;
-    completed:*)         site="❌ Publish ${run#completed:}" ;;
-    *)                   site="⏳ Publishing" ;;
+    "")                  pubs="No site change" ;;
+    completed:success)   pubs="✅ Published" ;;
+    completed:*)         pubs="❌ Publish ${run#completed:}" ;;
+    *)                   pubs="⏳ Publishing" ;;
   esac
   msg=${msg//|/\\|}
-  printf '| %s | %s | %s | [`%s`](https://github.com/%s/commit/%s) | %s | %s |\n' "$n" "$when" "$v" "${cur:0:7}" "$R" "$cur" "$msg" "$site" >> "$TAB"
+  printf '| %s | %s | %s | %s | [`%s`](https://github.com/%s/commit/%s) | %s | %s |\n' \
+    "$n" "$when" "${site:-—}" "$build" "${cur:0:7}" "$R" "$cur" "$msg" "$pubs" >> "$TAB"
   [ "$n" -ge 3 ] && break
 done < <(gh api "repos/$R/activity?ref=refs/heads/main&activity_type=push&per_page=30" \
   --jq '.[] | select(.actor.login != "github-actions[bot]") | [.timestamp, .after] | @tsv')
